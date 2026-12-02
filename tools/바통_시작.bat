@@ -62,6 +62,7 @@ echo   6  타이어 경고등 끄기
 echo   7  ESC 끔 표시등 켜기  (앞사람이 ESC를 꺼 둔 상황)
 echo   8  ESC 끔 표시등 끄기  (ESC를 다시 켬)
 echo   9  경고등 모두 끄기
+echo   K  앱 강제 종료 후 다시 켜기 (밤사이 차와 앱이 꺼진 상황)
 echo   B  배터리 58%%로   (주차 중 배터리가 줄어든 상황)
 echo   C  배터리 80%%로   (주차 중 충전한 상황)
 echo   R  처음부터 다시 (앱 기록 지우기 + 주차, 운전석 앉음, 경고등 끔, 배터리 62%%)
@@ -80,6 +81,7 @@ if "%K%"=="8" call :vc lamp ESCOff Off
 if "%K%"=="9" call :vc lamps_off
 if /i "%K%"=="B" call :vc soc 58
 if /i "%K%"=="C" call :vc soc 80
+if /i "%K%"=="K" call :restart
 if /i "%K%"=="R" call :reset
 if "%K%"=="0" goto :eof
 goto menu
@@ -87,6 +89,14 @@ goto menu
 :vc
 "%BASH%" "%VC%" %* >nul 2>&1 <nul
 echo   → 보냈습니다: %*
+exit /b
+
+:restart
+echo   앱을 강제로 끄고 다시 켭니다...
+"%ADB%" shell am force-stop com.baton.app <nul
+ping -n 2 127.0.0.1 >nul
+"%ADB%" shell am start -n com.baton.app/.MainActivity >nul 2>&1 <nul
+echo   → 다시 켰습니다. 저장해 둔 인계는 그대로입니다.
 exit /b
 
 :reset
