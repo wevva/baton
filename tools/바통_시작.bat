@@ -39,6 +39,8 @@ if errorlevel 1 (
   goto waitboot
 )
 echo       부팅 완료.
+rem 에뮬레이터 시계를 한국 시간으로 (기본은 미국 서부, 자동 시간대가 다시 바꾸지 않게 끔)
+"%ADB%" shell "settings put global auto_time_zone 0; service call alarm 3 s16 Asia/Seoul" >nul 2>&1 <nul
 
 echo [2/3] 리모컨 연결 중...
 "%ADB%" forward tcp:8088 tcp:8088 >nul <nul
